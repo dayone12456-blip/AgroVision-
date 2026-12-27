@@ -2,8 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
   ArrowRight,
+  BookOpen,
   ChevronDown,
   ChevronUp,
+  CloudSun,
   Globe,
   Leaf,
   MessageSquare,
@@ -167,7 +169,7 @@ export function HomeView({
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12 lg:pt-8 lg:pb-14">
           {/* Home Quick Control Bar: Language Options right next to Light / Night Mode */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE3DD] dark:border-[#22352B] bg-white/85 dark:bg-[#101A15]/90 backdrop-blur-md px-3.5 py-2.5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE3DD] dark:border-[#22352B] bg-white/85 dark:bg-[#101A15]/90 backdrop-blur-md px-3.5 py-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4F6258] dark:text-[#9CB0A4] pr-1 whitespace-nowrap">
                 <Globe className="w-3.5 h-3.5 text-[#2E7D4F] dark:text-[#7CD09E]" />
@@ -218,6 +220,39 @@ export function HomeView({
               )}
             </button>
           </div>
+
+          {/* Quick Section Buttons directly below language options */}
+          <nav
+            aria-label="Primary agricultural tools"
+            className="mb-8 flex flex-wrap items-center gap-2.5"
+          >
+            <button
+              type="button"
+              onClick={() => onNavigate('detect')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#143628] text-white hover:bg-[#1B4A36] dark:bg-[#22C57B] dark:text-[#052315] dark:hover:bg-[#34D88D] text-sm font-semibold shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Microscope className="w-4 h-4 shrink-0" />
+              <span>{t('navDetect')}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
+
+            {[
+              { view: 'weeds' as AppView, label: t('navWeeds'), icon: Leaf },
+              { view: 'doctor' as AppView, label: t('navDoctor'), icon: Sprout },
+              { view: 'guide' as AppView, label: t('navGuide'), icon: BookOpen },
+              { view: 'weather' as AppView, label: t('navWeather'), icon: CloudSun },
+            ].map((item) => (
+              <button
+                key={item.view}
+                type="button"
+                onClick={() => onNavigate(item.view)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#CFD8D1] dark:border-[#24382D] bg-white/90 dark:bg-[#111C16] text-[#143628] dark:text-[#E5EEE8] hover:border-[#2E7D4F] dark:hover:border-[#34D88D]/70 hover:bg-[#EFF4F0] dark:hover:bg-[#17261E] text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <item.icon className="w-4 h-4 text-[#2E7D4F] dark:text-[#7CD09E] shrink-0" />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </nav>
 
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
