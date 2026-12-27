@@ -53,8 +53,8 @@ export async function compressDataUrl(dataUrl: string, fileName = 'camera-captur
   const base64Data = commaIdx >= 0 ? compressedUrl.slice(commaIdx + 1) : compressedUrl;
   const approxBytes = Math.round((base64Data.length * 3) / 4);
 
-  if (approxBytes > 6 * 1024 * 1024) {
-    throw new Error('Compressed image still exceeds 6 MB. Please crop closer and try again.');
+  if (approxBytes > 3 * 1024 * 1024) {
+    throw new Error('Compressed image still exceeds 3 MB. Please crop closer and try again.');
   }
 
   return {

@@ -39,6 +39,7 @@ import { WeatherView } from './components/WeatherView';
 import { AgroBotDrawer } from './components/AgroBotDrawer';
 import { ProfileView } from './components/ProfileView';
 import { AdminView } from './components/AdminView';
+import { apiUrl, readApiJson } from './utils/api';
 
 const LANG_KEY = 'agrovision_lang';
 const THEME_KEY = 'agrovision_theme';
@@ -257,11 +258,13 @@ export default function App() {
       setWeatherError(null);
       try {
         const resp = await fetch(
-          `/api/weather?lat=${selectedRegion.lat}&lon=${selectedRegion.lon}`
+          apiUrl(`/api/weather?lat=${selectedRegion.lat}&lon=${selectedRegion.lon}`)
         );
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data.error || 'Weather request failed.');
-        if (active) setWeather(data as WeatherData);
+        const data = await readApiJson<WeatherData & Record<string, unknown>>(
+          resp,
+          'Weather request failed.'
+        );
+        if (active) setWeather(data);
       } catch (err) {
         if (active) {
           setWeatherError(err instanceof Error ? err.message : 'Unable to load weather.');

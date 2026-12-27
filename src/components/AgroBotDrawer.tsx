@@ -3,6 +3,7 @@ import { ImagePlus, Loader2, Send, Trash2, X } from 'lucide-react';
 import type { ImagePayload, Language } from '../types';
 import type { TranslationKey } from '../data/translations';
 import { compressImageFile } from '../utils/image';
+import { apiUrl, readApiJson } from '../utils/api';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -64,7 +65,7 @@ export function AgroBotDrawer({ open, onClose, language, activeContext, t }: Agr
     setError(null);
 
     try {
-      const resp = await fetch('/api/ai/chat', {
+      const resp = await fetch(apiUrl('/api/ai/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -75,10 +76,10 @@ export function AgroBotDrawer({ open, onClose, language, activeContext, t }: Agr
           history: historySnapshot,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Unable to get a response from AgroBot.');
-      }
+      const data = await readApiJson<{ reply: string }>(
+        resp,
+        'Unable to get a response from AgroBot.'
+      );
       setMessages((prev) => [...prev, { role: 'assistant', text: data.reply }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error.');

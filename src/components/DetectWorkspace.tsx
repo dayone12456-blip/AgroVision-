@@ -29,6 +29,7 @@ import type {
 import type { TranslationKey } from '../data/translations';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { downloadAnalysisPdf } from '../utils/pdf';
+import { apiUrl, readApiJson } from '../utils/api';
 import { CropSelector } from './CropSelector';
 import { ImageCapture } from './ImageCapture';
 
@@ -131,7 +132,7 @@ export function DetectWorkspace({
     setLoading(true);
     resetResults();
     try {
-      const resp = await fetch('/api/ai/analyze-disease', {
+      const resp = await fetch(apiUrl('/api/ai/analyze-disease'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -143,11 +144,11 @@ export function DetectWorkspace({
           weatherSummary,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Disease analysis failed.');
-      }
-      const res = data.result as DiseaseAnalysisResult;
+      const data = await readApiJson<{ result: DiseaseAnalysisResult }>(
+        resp,
+        'Disease analysis failed.'
+      );
+      const res = data.result;
       setDiseaseResult(res);
       onContextUpdate(
         `Crop: ${selectedCrop.name}. Disease assessment: ${res.diseaseName} (${res.certaintyLevel}, ${res.severity} severity). Status: ${res.healthStatus}. Explanation: ${res.simpleExplanation}`
@@ -168,7 +169,7 @@ export function DetectWorkspace({
     setLoading(true);
     resetResults();
     try {
-      const resp = await fetch('/api/ai/identify-weed', {
+      const resp = await fetch(apiUrl('/api/ai/identify-weed'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -178,11 +179,11 @@ export function DetectWorkspace({
           locationName,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Weed identification failed.');
-      }
-      const res = data.result as WeedAnalysisResult;
+      const data = await readApiJson<{ result: WeedAnalysisResult }>(
+        resp,
+        'Weed identification failed.'
+      );
+      const res = data.result;
       setWeedResult(res);
       onContextUpdate(
         `Weed identification: ${res.commonName} (${res.scientificName}, ${res.weedCategory}). Invasive: ${res.isPotentiallyInvasive ? 'Yes' : 'No'}. ${res.description}`
@@ -206,7 +207,7 @@ export function DetectWorkspace({
     setLoading(true);
     resetResults();
     try {
-      const resp = await fetch('/api/ai/health-check', {
+      const resp = await fetch(apiUrl('/api/ai/health-check'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -218,11 +219,11 @@ export function DetectWorkspace({
           weatherSummary,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Farm health check failed.');
-      }
-      const res = data.result as HealthCheckResult;
+      const data = await readApiJson<{ result: HealthCheckResult }>(
+        resp,
+        'Farm health check failed.'
+      );
+      const res = data.result;
       setHealthResult(res);
       onContextUpdate(
         `Complete Farm Health Check on ${selectedCrop.name}: ${res.problemTitle} (${res.primaryCategory}). Summary: ${res.summary}`
@@ -257,7 +258,7 @@ export function DetectWorkspace({
     setReassessing(true);
     setError(null);
     try {
-      const resp = await fetch('/api/ai/reassess', {
+      const resp = await fetch(apiUrl('/api/ai/reassess'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -274,11 +275,11 @@ export function DetectWorkspace({
           weatherSummary,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Reassessment failed.');
-      }
-      setReassessment(data.result as ReassessmentResult);
+      const data = await readApiJson<{ result: ReassessmentResult }>(
+        resp,
+        'Reassessment failed.'
+      );
+      setReassessment(data.result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to reassess causes.');
     } finally {
@@ -305,7 +306,7 @@ export function DetectWorkspace({
     setGrounding(immediateLinks);
     setGroundingLoading(true);
     try {
-      const resp = await fetch('/api/ai/grounding-search', {
+      const resp = await fetch(apiUrl('/api/ai/grounding-search'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -315,11 +316,11 @@ export function DetectWorkspace({
           language,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Reference search failed.');
-      }
-      setGrounding(data as GroundingResult);
+      const data = await readApiJson<GroundingResult & Record<string, unknown>>(
+        resp,
+        'Reference search failed.'
+      );
+      setGrounding(data);
     } catch (err) {
       setGrounding({
         ...immediateLinks,
