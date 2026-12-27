@@ -1,0 +1,208 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Farmer account profile, farm context, language preference, and selected crops.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 200 },
+        "farmName": { "type": "string", "maxLength": 120 },
+        "region": { "type": "string", "maxLength": 120 },
+        "farmSizeHectares": { "type": "number" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "am", "om", "aa"] },
+        "selectedCrops": { "type": "array", "description": "Up to 30 crop IDs selected by the farmer." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "CropRecord": {
+      "title": "CropRecord",
+      "description": "Agricultural crop metadata in the AgroVision database.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "scientificName": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["cereal", "legume", "vegetable", "fruit", "cash", "other"] },
+        "description": { "type": "string", "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "isCustom": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "description", "updatedAt"]
+    },
+    "DiseaseRecord": {
+      "title": "DiseaseRecord",
+      "description": "Crop disease reference record managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "scientificName": { "type": "string", "maxLength": 140 },
+        "cropCategory": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "enum": ["fungal", "bacterial", "viral", "pest", "environmental"] },
+        "symptoms": { "type": "string", "maxLength": 1000 },
+        "management": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "symptoms", "updatedAt"]
+    },
+    "WeedRecord": {
+      "title": "WeedRecord",
+      "description": "Weed species reference record managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "commonName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "scientificName": { "type": "string", "maxLength": 140 },
+        "family": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["grasses", "broadleaf", "sedges", "parasitic", "invasive"] },
+        "invasive": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "controlSummary": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "commonName", "category", "description", "updatedAt"]
+    },
+    "KnowledgeArticle": {
+      "title": "KnowledgeArticle",
+      "description": "Educational guide article in the Agricultural Knowledge Center.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "explanation": { "type": "string", "maxLength": 4000 },
+        "causes": { "type": "string", "maxLength": 1500 },
+        "symptoms": { "type": "string", "maxLength": 1500 },
+        "prevention": { "type": "string", "maxLength": 1500 },
+        "practices": { "type": "string", "maxLength": 1500 },
+        "referenceUrl": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "summary", "explanation", "updatedAt"]
+    },
+    "TrustedSource": {
+      "title": "TrustedSource",
+      "description": "Approved agricultural research institutions and extension links.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "url": { "type": "string", "minLength": 8, "maxLength": 400 },
+        "region": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "url", "updatedAt"]
+    },
+    "TranslationOverride": {
+      "title": "TranslationOverride",
+      "description": "Admin-managed multilingual UI string overrides.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "key": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "en": { "type": "string", "maxLength": 500 },
+        "am": { "type": "string", "maxLength": 500 },
+        "om": { "type": "string", "maxLength": 500 },
+        "aa": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "key", "updatedAt"]
+    },
+    "SavedAnalysis": {
+      "title": "SavedAnalysis",
+      "description": "Farmer's saved disease detection, weed ID, or farm health check report (no raw image blobs).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["disease", "weed", "health_check"] },
+        "cropName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "scientificName": { "type": "string", "maxLength": 160 },
+        "certaintyLevel": { "type": "string", "enum": ["likely", "possible", "uncertain"] },
+        "severity": { "type": "string", "maxLength": 40 },
+        "confidencePercent": { "type": "number" },
+        "language": { "type": "string", "enum": ["en", "am", "om", "aa"] },
+        "summary": { "type": "string", "maxLength": 2500 },
+        "recommendations": { "type": "array", "description": "Up to 20 short recommendation lines." },
+        "locationName": { "type": "string", "maxLength": 120 },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "cropName", "title", "certaintyLevel", "language", "summary", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Farmer or partner inquiry submitted via the Contact section.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "region": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "language": { "type": "string", "enum": ["en", "am", "om", "aa"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "language", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private farmer profile and farm preferences owned by userId."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role documents readable only by the admin user or existing admins."
+    },
+    "/crops/{cropId}": {
+      "schema": { "$ref": "#/entities/CropRecord" },
+      "description": "Publicly readable crop catalog; admin writable."
+    },
+    "/diseases/{diseaseId}": {
+      "schema": { "$ref": "#/entities/DiseaseRecord" },
+      "description": "Publicly readable disease catalog; admin writable."
+    },
+    "/weeds/{weedId}": {
+      "schema": { "$ref": "#/entities/WeedRecord" },
+      "description": "Publicly readable weed catalog; admin writable."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/KnowledgeArticle" },
+      "description": "Publicly readable agricultural knowledge articles; admin writable."
+    },
+    "/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/TrustedSource" },
+      "description": "Publicly readable trusted agricultural references; admin writable."
+    },
+    "/translations/{translationId}": {
+      "schema": { "$ref": "#/entities/TranslationOverride" },
+      "description": "Publicly readable UI translation overrides; admin writable."
+    },
+    "/analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/SavedAnalysis" },
+      "description": "Saved farm analyses strictly owned by ownerId; readable by owner or admin."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Publicly submittable contact inquiries; readable and deletable only by admins."
+    }
+  }
+}
